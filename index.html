@@ -3,406 +3,187 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Grasp Research: an applied AI research lab for human learning</title>
-<meta name="description" content="Grasp Research is the research-focused home of Grasp AI. How retrieval practice, spaced repetition and AI-generated study material work together, with the studies behind them.">
+<title>Grasp Research: applied AI research for human learning</title>
+<meta name="description" content="Grasp Research is the research arm of Grasp AI. We study how language models can turn study material into knowledge people keep: retrieval practice, spacing and source-grounded generation.">
 <link rel="canonical" href="https://graspai.app/">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
-<style>
-  :root{
-    --bg:#0F1115; --bg2:#14171D; --line:#232833; --line2:#2E3442;
-    --fg:#FFFFFF; --muted:#9AA3B2; --dim:#6B7383;
-    --cyan:#00D1FF; --cyan-soft:rgba(0,209,255,.12);
-    --display:'Space Grotesk',system-ui,sans-serif;
-    --body:'Inter',system-ui,sans-serif;
-    --mono:'JetBrains Mono',ui-monospace,monospace;
-  }
-  *{box-sizing:border-box;margin:0;padding:0}
-  html{scroll-behavior:smooth}
-  body{background:var(--bg);color:var(--fg);font-family:var(--body);line-height:1.6;-webkit-font-smoothing:antialiased;overflow-x:hidden}
-  a{color:inherit;text-decoration:none}
-  .wrap{max-width:1160px;margin:0 auto;padding:0 28px}
-  .mono{font-family:var(--mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--dim)}
-  .cyan{color:var(--cyan)}
-
-  /* grid backdrop */
-  .grid-bg{position:absolute;inset:0;pointer-events:none;
-    background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);
-    background-size:56px 56px;opacity:.35;
-    mask-image:radial-gradient(ellipse 80% 60% at 50% 30%,#000 30%,transparent 80%)}
-  .glow{position:absolute;width:720px;height:720px;border-radius:50%;
-    background:radial-gradient(circle,rgba(0,209,255,.16),transparent 60%);top:-260px;right:-180px;pointer-events:none}
-
-  /* nav */
-  nav{position:sticky;top:0;z-index:20;backdrop-filter:blur(14px);background:rgba(15,17,21,.72);border-bottom:1px solid var(--line)}
-  nav .wrap{display:flex;align-items:center;justify-content:space-between;height:64px}
-  .logo{display:flex;align-items:center;gap:10px;font-family:var(--display);font-weight:700;font-size:18px}
-  .logo-mark{width:26px;height:26px;border-radius:7px;background:var(--cyan);display:grid;place-items:center;color:#001018;font-size:14px}
-  .logo small{font-family:var(--mono);font-weight:400;font-size:11px;color:var(--cyan);border:1px solid rgba(0,209,255,.35);padding:2px 7px;border-radius:99px;letter-spacing:.06em}
-  .nav-links{display:flex;gap:28px;font-size:14px;color:var(--muted)}
-  .nav-links a:hover{color:var(--fg)}
-  .btn{display:inline-flex;align-items:center;gap:8px;font-weight:600;font-size:14px;padding:11px 18px;border-radius:10px;transition:.2s}
-  .btn-primary{background:var(--cyan);color:#001018}
-  .btn-primary:hover{box-shadow:0 0 0 4px rgba(0,209,255,.2)}
-  .btn-ghost{border:1px solid var(--line2);color:var(--fg)}
-  .btn-ghost:hover{border-color:var(--muted)}
-
-  /* hero */
-  .hero{position:relative;padding:96px 0 72px;overflow:hidden}
-  .notice{display:inline-flex;align-items:center;gap:10px;border:1px solid var(--line2);background:var(--bg2);border-radius:99px;padding:6px 14px 6px 8px;font-size:13px;color:var(--muted);margin-bottom:28px}
-  .notice b{background:var(--cyan-soft);color:var(--cyan);font-family:var(--mono);font-weight:500;font-size:11px;padding:3px 8px;border-radius:99px;letter-spacing:.06em}
-  .notice a{color:var(--fg);border-bottom:1px solid var(--line2)}
-  .hero-grid{display:grid;grid-template-columns:1.05fr .95fr;gap:56px;align-items:center;position:relative}
-  h1{font-family:var(--display);font-weight:700;font-size:clamp(42px,6vw,72px);line-height:1.02;letter-spacing:-.035em}
-  h1 em{font-style:normal;color:var(--cyan)}
-  .lede{font-size:18px;color:var(--muted);max-width:520px;margin:24px 0 34px}
-  .cta-row{display:flex;gap:12px;flex-wrap:wrap}
-
-  /* figure card */
-  .fig{border:1px solid var(--line2);background:linear-gradient(180deg,#151922,#11141A);border-radius:18px;padding:22px 22px 16px;position:relative}
-  .fig-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
-  .legend{display:flex;gap:16px;font-size:12px;color:var(--muted)}
-  .legend i{display:inline-block;width:14px;height:2px;vertical-align:middle;margin-right:6px}
-  .fig svg{width:100%;height:auto;display:block}
-  .curve{fill:none;stroke-width:2.2;stroke-linecap:round}
-  .draw{stroke-dasharray:1200;stroke-dashoffset:1200;animation:draw 2.4s ease forwards}
-  .draw.d2{animation-delay:.6s}
-  @keyframes draw{to{stroke-dashoffset:0}}
-  .fig-cap{font-size:12px;color:var(--dim);margin-top:10px;border-top:1px dashed var(--line2);padding-top:10px}
-
-  /* sections */
-  section{padding:96px 0;border-top:1px solid var(--line);position:relative}
-  .sec-head{display:grid;grid-template-columns:200px 1fr;gap:40px;margin-bottom:56px}
-  h2{font-family:var(--display);font-weight:600;font-size:clamp(30px,3.6vw,44px);line-height:1.08;letter-spacing:-.025em;max-width:720px}
-  .sec-head p{color:var(--muted);max-width:640px;margin-top:16px}
-
-  /* principles */
-  .cards{display:grid;grid-template-columns:repeat(2,1fr);gap:1px;background:var(--line);border:1px solid var(--line);border-radius:18px;overflow:hidden}
-  .card{background:var(--bg);padding:34px;transition:background .25s}
-  .card:hover{background:var(--bg2)}
-  .card .mono{color:var(--cyan)}
-  .card h3{font-family:var(--display);font-size:22px;font-weight:600;margin:14px 0 10px;letter-spacing:-.01em}
-  .card p{color:var(--muted);font-size:15px}
-  .card .ref{margin-top:18px;font-size:12.5px;color:var(--dim);font-style:italic}
-
-  /* pipeline */
-  .pipe{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;counter-reset:step}
-  .step{border:1px solid var(--line2);border-radius:14px;padding:24px;position:relative;background:var(--bg2)}
-  .step::before{counter-increment:step;content:"0" counter(step);font-family:var(--mono);font-size:12px;color:var(--cyan)}
-  .step h4{font-family:var(--display);font-size:18px;font-weight:600;margin:12px 0 8px}
-  .step p{font-size:14px;color:var(--muted)}
-  .step code{font-family:var(--mono);font-size:11.5px;color:var(--dim);display:block;margin-top:14px;padding-top:12px;border-top:1px dashed var(--line2)}
-  .step:not(:last-child)::after{content:"";position:absolute;right:-17px;top:50%;width:16px;height:1px;background:var(--cyan);opacity:.6}
-
-  /* method / limits */
-  .split{display:grid;grid-template-columns:1fr 1fr;gap:24px}
-  .panel{border:1px solid var(--line2);border-radius:16px;padding:32px}
-  .panel h3{font-family:var(--display);font-size:20px;font-weight:600;margin-bottom:16px}
-  .panel ul{list-style:none}
-  .panel li{padding:12px 0;border-top:1px solid var(--line);color:var(--muted);font-size:15px;display:flex;gap:12px}
-  .panel li::before{content:"→";color:var(--cyan);font-family:var(--mono)}
-  .panel.limits li::before{content:"△";color:#FFB547}
-
-  /* references */
-  .refs{list-style:none;counter-reset:ref;border-top:1px solid var(--line)}
-  .refs li{counter-increment:ref;display:grid;grid-template-columns:56px 1fr;padding:18px 0;border-bottom:1px solid var(--line);font-size:15px;color:var(--muted)}
-  .refs li::before{content:"[" counter(ref) "]";font-family:var(--mono);font-size:13px;color:var(--cyan);padding-top:2px}
-  .refs i{color:var(--fg);font-style:italic}
-
-  /* cta */
-  .final{text-align:center;padding:120px 0;overflow:hidden}
-  .final h2{margin:0 auto 18px}
-  .final p{color:var(--muted);max-width:520px;margin:0 auto 34px}
-  footer{border-top:1px solid var(--line);padding:32px 0;font-size:13px;color:var(--dim)}
-  footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
-  footer a:hover{color:var(--fg)}
-
-
-  .areas{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
-  .area{border:1px solid var(--line2);border-radius:16px;padding:26px;background:linear-gradient(180deg,#151922,#0F1115);display:flex;flex-direction:column;gap:12px;transition:border-color .25s,transform .25s}
-  .area:hover{border-color:rgba(0,209,255,.5);transform:translateY(-3px)}
-  .area .mono{color:var(--cyan)}
-  .area h3{font-family:var(--display);font-size:20px;font-weight:600}
-  .area p{color:var(--muted);font-size:14.5px;flex:1}
-  .tag{font-family:var(--mono);font-size:11px;color:var(--dim);border-top:1px dashed var(--line2);padding-top:12px}
-  .pi{display:grid;grid-template-columns:380px 1fr;gap:40px;align-items:start}
-  .pi-card{border:1px solid var(--line2);border-radius:20px;padding:30px;background:radial-gradient(circle at 20% 0%,rgba(0,209,255,.14),transparent 55%),var(--bg2);position:sticky;top:96px}
-  .pi-avatar{width:84px;height:84px;border-radius:20px;background:linear-gradient(135deg,var(--cyan),#0077FF);display:grid;place-items:center;font-family:var(--display);font-weight:700;font-size:30px;color:#001018;margin-bottom:20px;box-shadow:0 10px 40px rgba(0,209,255,.25)}
-  .pi-card h3{font-family:var(--display);font-size:30px;font-weight:700;letter-spacing:-.02em;margin-top:6px}
-  .pi-role{color:var(--muted);margin-bottom:18px}
-  .pi-card dl div{display:grid;grid-template-columns:100px 1fr;gap:10px;padding:10px 0;border-top:1px solid var(--line);font-size:14px}
-  .pi-card dt{color:var(--dim)}
-  .pi-body>p{color:var(--muted);font-size:16.5px;margin-bottom:16px}
-  .pi-body>p:first-of-type{color:var(--fg)}
-  .pi-resp{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:28px}
-  .pi-resp div{border:1px solid var(--line2);border-radius:14px;padding:20px}
-  .pi-resp h4{font-family:var(--display);font-size:16px;margin:10px 0 6px}
-  .pi-resp p{font-size:13.5px;color:var(--muted)}
-  @media (max-width:900px){.areas{grid-template-columns:1fr 1fr}.pi{grid-template-columns:1fr}.pi-card{position:static}.pi-resp{grid-template-columns:1fr}}
-  @media (max-width:560px){.areas{grid-template-columns:1fr}}
-  .reveal{opacity:0;transform:translateY(18px);transition:opacity .7s ease,transform .7s ease}
-  .reveal.in{opacity:1;transform:none}
-
-  @media (max-width:900px){
-    .hero-grid,.split,.sec-head{grid-template-columns:1fr}
-    .sec-head{gap:12px}
-    .cards{grid-template-columns:1fr}
-    .pipe{grid-template-columns:1fr 1fr}
-    .step::after{display:none}
-    .nav-links{display:none}
-  }
-  @media (max-width:560px){.pipe{grid-template-columns:1fr}.hero{padding-top:64px}}
-  @media (prefers-reduced-motion:reduce){.draw{animation:none;stroke-dashoffset:0}.reveal{opacity:1;transform:none;transition:none}}
-</style>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/style.css">
 </head>
 <body>
+<div class="page">
 
-<nav>
-  <div class="wrap">
-    <a href="#" class="logo"><span class="logo-mark">G</span>Grasp <small>RESEARCH</small></a>
-    <div class="nav-links">
+  <div class="topbar meta">
+    <span>Grasp Research · an alternative page for <a href="https://usegraspai.com">Grasp AI</a></span>
+    <span><a href="https://usegraspai.com">Looking for the app? usegraspai.com →</a></span>
+  </div>
+
+  <header class="mast">
+    <a href="#" class="wordmark">Grasp <span>Research</span></a>
+    <nav>
       <a href="#research">Research</a>
-      <a href="#pi">PI Department</a>
+      <a href="/pi/">PI Department</a>
+      <a href="#foundations">Foundations</a>
       <a href="#method">Method</a>
       <a href="#references">References</a>
       <a href="#contact">Contact</a>
-    </div>
-    <a href="https://usegraspai.com" class="btn btn-primary">Open Grasp →</a>
-  </div>
-</nav>
+    </nav>
+  </header>
 
-<header class="hero">
-  <div class="grid-bg"></div><div class="glow"></div>
-  <div class="wrap">
-    <div class="notice"><b>ALT PAGE</b> The research side of Grasp AI. Looking for the app? <a href="https://usegraspai.com">usegraspai.com</a></div>
-    <div class="hero-grid">
-      <div>
-        <p class="mono" style="margin-bottom:18px">Grasp Research · Applied AI Lab · Est. 2026</p>
-        <h1>Applied AI research for <em>how humans learn.</em></h1>
-        <p class="lede">Grasp Research is the research arm of Grasp AI. We study how language models can turn textbooks, slides and lectures into material people actually remember, using retrieval practice, spaced repetition and source-grounded generation. Every feature starts as a hypothesis.</p>
-        <div class="cta-row">
-          <a href="#research" class="btn btn-primary">Explore our research</a>
-          <a href="#pi" class="btn btn-ghost">Meet the PI</a>
-        </div>
+  <div class="hero">
+    <div class="hero-kicker meta">
+      <p>Applied AI laboratory</p>
+      <p>Learning science × language models</p>
+      <p>Est. 2026</p>
+    </div>
+    <div class="hero-main">
+      <h1>We study how machines can help people <em>remember what they learn.</em></h1>
+      <div class="hero-sub">
+        <p>Grasp Research is the research arm of Grasp AI. We study how language models can turn textbooks, slides and lectures into knowledge people keep, using retrieval practice, spaced review and source-grounded generation. Every feature starts as a hypothesis.</p>
+        <p class="note">This is the research-focused alternative page for Grasp. The study app, with flashcards, quizzes and audio summaries from your own material, is at <a href="https://usegraspai.com">usegraspai.com</a>.</p>
+      </div>
+    </div>
+  </div>
+
+  <section id="research">
+    <div class="side rv"><div class="num">01</div><span class="meta">Research areas</span></div>
+    <div class="body">
+      <h2 class="rv">Four open questions guide the lab's work.</h2>
+      <p class="intro rv">We work where machine learning meets cognitive science. Each area feeds straight into what Grasp ships.</p>
+      <div class="index rv">
+        <div class="row"><span class="meta">RA·01</span><h3>Grounded generation</h3><p>How do we get models to write questions that stay faithful to the source, with every answer traceable to the page it came from?</p><span class="meta">LLMs, faithfulness</span></div>
+        <div class="row"><span class="meta">RA·02</span><h3>Memory modelling</h3><p>Can a learner's answer history predict what they are about to forget, so reviews arrive at the right moment?</p><span class="meta">Spacing, scheduling</span></div>
+        <div class="row"><span class="meta">RA·03</span><h3>Multimodal learning</h3><p>When do audio summaries, diagrams and text work best together, and when do they compete for attention?</p><span class="meta">Audio, dual coding</span></div>
+        <div class="row"><span class="meta">RA·04</span><h3>Feature evaluation</h3><p>Every new feature starts as a hypothesis. We use AI tools to analyse ideas, compare approaches and keep only what helps.</p><span class="meta">Experiments</span></div>
       </div>
 
-      <figure class="fig reveal">
-        <div class="fig-head">
-          <span class="mono">Fig. 1 · Retention over time</span>
-          <div class="legend"><span><i style="background:#5B6475"></i>Single study</span><span><i style="background:var(--cyan)"></i>Spaced recall</span></div>
-        </div>
-        <svg viewBox="0 0 480 280" aria-label="Illustrative chart: retention falls quickly after one study session, but stays higher when reviews are spaced out">
-          <g stroke="#232833" stroke-width="1">
-            <line x1="40" y1="30" x2="460" y2="30"/><line x1="40" y1="90" x2="460" y2="90"/>
-            <line x1="40" y1="150" x2="460" y2="150"/><line x1="40" y1="210" x2="460" y2="210"/>
+      <figure class="fig rv" id="fig1">
+        <svg viewBox="0 0 640 300" role="img" aria-label="Illustrative chart: recall drops quickly after a single study session but stays high when reviews are spaced out">
+          <g stroke="#CFCBC2" stroke-width="1">
+            <line x1="60" y1="40" x2="620" y2="40"/><line x1="60" y1="105" x2="620" y2="105"/><line x1="60" y1="170" x2="620" y2="170"/>
           </g>
-          <line x1="40" y1="20" x2="40" y2="240" stroke="#2E3442"/>
-          <line x1="40" y1="240" x2="460" y2="240" stroke="#2E3442"/>
-          <g font-family="JetBrains Mono" font-size="10" fill="#6B7383">
-            <text x="10" y="34">100</text><text x="16" y="154">50</text><text x="22" y="244">0</text>
-            <text x="40" y="260">day 0</text><text x="200" y="260">day 7</text><text x="410" y="260">day 30</text>
-            <text x="44" y="16">recall %</text>
+          <line x1="60" y1="30" x2="60" y2="240" stroke="#121212"/>
+          <line x1="60" y1="240" x2="620" y2="240" stroke="#121212"/>
+          <g stroke="#121212"><line x1="60" y1="240" x2="60" y2="246"/><line x1="200" y1="240" x2="200" y2="246"/><line x1="340" y1="240" x2="340" y2="246"/><line x1="480" y1="240" x2="480" y2="246"/><line x1="620" y1="240" x2="620" y2="246"/></g>
+          <g font-family="IBM Plex Mono" font-size="10.5" fill="#6E6C67">
+            <text x="24" y="44">1.0</text><text x="24" y="174">0.5</text><text x="34" y="244">0</text>
+            <text x="52" y="262">0</text><text x="194" y="262">7</text><text x="330" y="262">14</text><text x="470" y="262">21</text><text x="608" y="262">30</text>
+            <text x="300" y="284">days since first study</text>
+            <text x="64" y="24">P(recall)</text>
           </g>
-          <path class="curve draw" stroke="#5B6475" d="M40,30 C70,130 110,180 170,200 S330,222 460,226"/>
-          <path class="curve draw d2" stroke="#00D1FF" d="M40,30 C55,70 70,90 90,98 L90,34 C110,62 135,78 160,82 L160,34 C195,56 230,66 260,70 L260,36 C320,52 390,60 460,64"/>
-          <g fill="#00D1FF">
-            <circle cx="90" cy="34" r="3.5"/><circle cx="160" cy="34" r="3.5"/><circle cx="260" cy="36" r="3.5"/>
-          </g>
-          <g font-family="JetBrains Mono" font-size="9" fill="#00D1FF">
-            <text x="78" y="24">R1</text><text x="148" y="24">R2</text><text x="248" y="26">R3</text>
+          <path class="path draw" stroke="#121212" stroke-dasharray="5 4" d="M60,40 C90,140 140,190 220,205 S420,224 620,228"/>
+          <path class="path draw" stroke="#0087AD" stroke-width="2" d="M60,40 C78,80 95,96 115,102 L115,44 C140,70 165,84 190,88 L190,44 C240,64 290,74 330,78 L330,46 C420,60 520,68 620,72"/>
+          <g fill="#F3F1EC" stroke="#0087AD" stroke-width="1.6"><circle cx="115" cy="44" r="4"/><circle cx="190" cy="44" r="4"/><circle cx="330" cy="46" r="4"/></g>
+          <g font-family="Newsreader" font-style="italic" font-size="14">
+            <text x="470" y="62" fill="#0087AD">spaced recall</text>
+            <text x="470" y="214" fill="#121212">single session</text>
           </g>
         </svg>
-        <figcaption class="fig-cap">Illustrative only. Shape based on the forgetting curve [1] and the spacing effect [3]; not Grasp user data. R = review session.</figcaption>
+        <figcaption><b>Figure 1</b>Recall over time after one study session (dashed) compared with three spaced reviews (solid; circles mark each review). Illustrative only: the shape follows the forgetting curve<sup><a href="#r1">1</a></sup> and the spacing effect<sup><a href="#r3">3</a></sup>. It is not Grasp user data.</figcaption>
       </figure>
     </div>
-  </div>
-</header>
+  </section>
 
-<section id="research">
-  <div class="wrap">
-    <div class="sec-head reveal">
-      <span class="mono">§0 · Research areas</span>
-      <div>
-        <h2>Four open questions guide the lab.</h2>
-        <p>We work at the point where machine learning meets cognitive science. Each research area feeds straight into what Grasp ships.</p>
-      </div>
-    </div>
-    <div class="areas reveal">
-      <article class="area"><span class="mono">RA-01</span><h3>Grounded generation</h3><p>How do we get models to write questions that stay faithful to the source, with every answer traceable to the page it came from?</p><span class="tag">LLMs · faithfulness</span></article>
-      <article class="area"><span class="mono">RA-02</span><h3>Memory modelling</h3><p>Can a learner's answer history predict what they are about to forget, so reviews arrive at the right moment?</p><span class="tag">spacing · scheduling</span></article>
-      <article class="area"><span class="mono">RA-03</span><h3>Multimodal learning</h3><p>When do audio summaries, diagrams and text work best together, and when do they compete for attention?</p><span class="tag">audio · dual coding</span></article>
-      <article class="area"><span class="mono">RA-04</span><h3>Feature evaluation</h3><p>Every new feature starts as a hypothesis. We use AI tools to analyse ideas, compare approaches and keep only what helps.</p><span class="tag">experiments · product</span></article>
-    </div>
-  </div>
-</section>
-
-<section id="pi">
-  <div class="wrap">
-    <div class="sec-head reveal">
-      <span class="mono">§0.1 · PI Department</span>
-      <div>
-        <h2>Department of Applied AI Research.</h2>
-        <p>Led by the founder of Grasp as Principal Investigator. The department turns fast-moving AI capability into study tools that are clear, useful and built around how students actually learn.</p>
-      </div>
-    </div>
-    <div class="pi reveal">
-      <div class="pi-card">
-        <div class="pi-avatar">AF</div>
-        <span class="mono cyan">Principal Investigator</span>
-        <h3>Alex Foros</h3>
-        <p class="pi-role">Founder &amp; AI Researcher, Grasp AI</p>
-        <dl>
-          <div><dt>Department</dt><dd>Applied AI Research</dd></div>
-          <div><dt>Focus</dt><dd>Product direction, AI research, new-feature analysis</dd></div>
-          <div><dt>Contact</dt><dd><a class="cyan" href="mailto:team@graspai.app">team@graspai.app</a></dd></div>
-        </dl>
-        <div class="cta-row" style="margin-top:22px">
-          <a class="btn btn-primary" href="mailto:team@graspai.app?subject=Hello%20Alex">Contact Alex</a>
-          <a class="btn btn-ghost" href="https://usegraspai.com/alex-foros">Full profile ↗</a>
-        </div>
-      </div>
-      <div class="pi-body">
-        <p class="mono" style="margin-bottom:14px">Research with a practical purpose</p>
-        <p>Grasp began with Alex asking a practical question: what if the material students already have could become a clearer path to understanding? That question still guides the department's work.</p>
-        <p>As department PI, Alex brings a principal investigator's mindset to product work. A new feature starts as a question, not a foregone conclusion. AI tools are used to analyse the idea, explore alternative approaches and find where it could genuinely help. Promising ideas move forward, and the rest become lessons for the next experiment.</p>
-        <p>The aim is not to add AI for its own sake. It is to turn fast-moving technology into study experiences that feel clear, useful and built around the way students actually learn.</p>
-        <div class="pi-resp">
-          <div><span class="mono cyan">01</span><h4>Product &amp; company oversight</h4><p>Connecting Grasp's direction with the everyday experience students receive.</p></div>
-          <div><span class="mono cyan">02</span><h4>AI-assisted feature analysis</h4><p>Examining feature ideas, comparing approaches and pressure-testing concepts.</p></div>
-          <div><span class="mono cyan">03</span><h4>Applied AI research</h4><p>How emerging AI can help students understand, practise actively and prepare with confidence.</p></div>
+  <section id="pi">
+    <div class="side rv"><div class="num">02</div><span class="meta">PI Department</span></div>
+    <div class="body">
+      <h2 class="rv">Department of Applied AI Research.</h2>
+      <p class="intro rv">Led by Grasp's founder as Principal Investigator. The department turns fast-moving AI capability into study tools built around how students actually learn.</p>
+      <div class="teaser rv">
+        <div class="portrait"><span>AF</span></div>
+        <div>
+          <span class="meta">Principal Investigator</span>
+          <h3 style="margin-top:8px">Alex Foros</h3>
+          <p>Founder &amp; AI Researcher at Grasp. Oversees the company's direction and leads applied AI research and new-feature analysis.</p>
+          <div class="links"><a href="/pi/">Visit the PI Department →</a><a href="mailto:team@graspai.app?subject=Hello%20Alex">Contact Alex</a></div>
         </div>
       </div>
     </div>
-  </div>
-</section>
+  </section>
 
-<section id="principles">
-  <div class="wrap">
-    <div class="sec-head reveal">
-      <span class="mono">§1 · Foundations</span>
-      <div>
-        <h2>Four effects from cognitive psychology, built into one study loop.</h2>
-        <p>Each Grasp feature maps to a technique that controlled studies support. We picked the ones that hold up across subjects, ages and settings [4].</p>
+  <section id="foundations">
+    <div class="side rv"><div class="num">03</div><span class="meta">Foundations</span></div>
+    <div class="body">
+      <h2 class="rv">Four effects from cognitive psychology, built into <em>one study loop.</em></h2>
+      <p class="intro rv">Each Grasp feature maps to a technique that controlled studies support. We picked the ones that hold up across subjects, ages and settings.<sup><a href="#r4">4</a></sup></p>
+      <div class="prose rv">
+        <div class="item"><span class="meta">Retrieval practice</span><h3>Testing is how you learn, not just how you're measured.</h3><p>Pulling an answer out of memory makes it stronger than reading it again. Grasp turns your material into flashcards and quizzes, so most study time goes to recall.</p><span class="cite">Roediger &amp; Karpicke 2006 [2]; Karpicke &amp; Blunt 2011 [5]</span></div>
+        <div class="item"><span class="meta">Spaced repetition</span><h3>Review right before you would forget.</h3><p>Reviews spread out over days beat the same time crammed into one session. Grasp brings cards back on a schedule instead of all at once.</p><span class="cite">Ebbinghaus 1885 [1]; Cepeda et al. 2006 [3]</span></div>
+        <div class="item"><span class="meta">Dual coding</span><h3>Words and sound together.</h3><p>Taking in information through more than one channel gives memory more to hold on to. Audio summaries let you review the same concepts by listening.</p><span class="cite">Mayer 2009 [6]</span></div>
+        <div class="item"><span class="meta">Distillation</span><h3>From eighty pages to the concepts that matter.</h3><p>Long texts hide the key ideas. The model pulls out definitions, relationships and likely exam points, so effort goes to understanding, not sorting.</p><span class="cite">Applied practice; see limitations in §05</span></div>
       </div>
     </div>
-    <div class="cards reveal">
-      <article class="card">
-        <span class="mono">01 · Retrieval practice</span>
-        <h3>Testing is how you learn, not just how you're measured.</h3>
-        <p>Pulling an answer out of memory makes it stronger than reading it again. Grasp turns your material into flashcards and quizzes so most study time goes to recall.</p>
-        <p class="ref">Roediger &amp; Karpicke, 2006 [2]; Karpicke &amp; Blunt, 2011 [5]</p>
-      </article>
-      <article class="card">
-        <span class="mono">02 · Spaced repetition</span>
-        <h3>Review right before you'd forget.</h3>
-        <p>Reviews spread out over days beat the same time crammed into one session. Grasp brings cards back on a schedule instead of all at once.</p>
-        <p class="ref">Cepeda et al., 2006 [3]; Ebbinghaus, 1885 [1]</p>
-      </article>
-      <article class="card">
-        <span class="mono">03 · Dual coding</span>
-        <h3>Words and sound together.</h3>
-        <p>Taking in information through more than one channel gives memory more to hold on to. Audio summaries let you review the same concepts by listening.</p>
-        <p class="ref">Mayer, 2009 [6]</p>
-      </article>
-      <article class="card">
-        <span class="mono">04 · Distillation</span>
-        <h3>From 80 pages to the concepts that matter.</h3>
-        <p>Long texts hide the key ideas. The AI pulls out definitions, relationships and likely exam points, so your effort goes to understanding, not sorting.</p>
-        <p class="ref">Applied practice; see limitations in §3</p>
-      </article>
-    </div>
-  </div>
-</section>
+  </section>
 
-<section id="method">
-  <div class="wrap">
-    <div class="sec-head reveal">
-      <span class="mono">§2 · Method</span>
-      <div>
-        <h2>From source material to scheduled recall in four steps.</h2>
-        <p>Large language models handle the reading and writing. Learning science decides what gets made and when you see it.</p>
+  <section id="method">
+    <div class="side rv"><div class="num">04</div><span class="meta">Method</span></div>
+    <div class="body">
+      <h2 class="rv">From source material to scheduled recall, in four steps.</h2>
+      <p class="intro rv">Language models do the reading and writing. Learning science decides what gets made and when you see it.</p>
+      <div class="steps rv">
+        <div><span class="meta">Step 1</span><h4>Ingest</h4><p>A PDF, slide deck or video is uploaded. Text and structure are extracted, and video is transcribed.</p><code>pdf · pptx · video</code></div>
+        <div><span class="meta">Step 2</span><h4>Extract</h4><p>The model finds key concepts, definitions and how they connect, guided by the document's own structure.</p><code>→ concept graph</code></div>
+        <div><span class="meta">Step 3</span><h4>Generate</h4><p>Concepts become question–answer cards, quizzes and an audio summary, each grounded in the source.</p><code>→ cards · quiz · audio</code></div>
+        <div><span class="meta">Step 4</span><h4>Schedule</h4><p>Answers decide when each item returns. Hard cards come back sooner and easy ones wait longer.</p><code>→ review queue</code></div>
       </div>
     </div>
-    <div class="pipe reveal">
-      <div class="step"><h4>Ingest</h4><p>Upload a PDF, slide deck, or video. Text and structure are extracted, and video is transcribed.</p><code>input: pdf · pptx · video</code></div>
-      <div class="step"><h4>Extract</h4><p>The model finds key concepts, definitions and how they connect, using the document's own structure as a guide.</p><code>→ concept graph</code></div>
-      <div class="step"><h4>Generate</h4><p>Concepts become question–answer cards, multiple-choice quizzes and an audio summary, each grounded in your source.</p><code>→ cards · quiz · audio</code></div>
-      <div class="step"><h4>Schedule</h4><p>Your answers decide when each item comes back. Hard cards return sooner and easy ones wait longer.</p><code>→ spaced review queue</code></div>
-    </div>
-  </div>
-</section>
+  </section>
 
-<section id="limits">
-  <div class="wrap">
-    <div class="sec-head reveal">
-      <span class="mono">§3 · Scope</span>
-      <div>
-        <h2>What we claim, and what we don't.</h2>
-        <p>Good research says where it stops. So do we.</p>
-      </div>
-    </div>
-    <div class="split reveal">
-      <div class="panel">
-        <h3>Well supported</h3>
-        <ul>
-          <li>Active recall beats re-reading for long-term retention [2][4][5].</li>
-          <li>Spaced reviews beat massed study for the same total time [3][4].</li>
+  <section id="scope">
+    <div class="side rv"><div class="num">05</div><span class="meta">Scope &amp; limitations</span></div>
+    <div class="body">
+      <h2 class="rv">What we claim, and what we don't.</h2>
+      <div class="scope rv">
+        <div><h3>Well supported</h3><ul>
+          <li>Active recall beats re-reading for long-term retention.<sup><a href="#r2">2</a><a href="#r4">,4</a><a href="#r5">,5</a></sup></li>
+          <li>Spaced reviews beat massed study for the same total time.<sup><a href="#r3">3</a><a href="#r4">,4</a></sup></li>
           <li>Short, frequent sessions are easier to keep up than long cramming blocks.</li>
-        </ul>
-      </div>
-      <div class="panel limits">
-        <h3>Known limitations</h3>
-        <ul>
+        </ul></div>
+        <div><h3>Known limitations</h3><ul>
           <li>AI-generated questions can be wrong or miss nuance. Check cards against your source.</li>
           <li>The studies cited are about the techniques, not about Grasp itself.</li>
-          <li>Tools help, but understanding still takes effort. No app replaces thinking.</li>
-        </ul>
+          <li>Tools help, but understanding still takes effort.</li>
+        </ul></div>
       </div>
     </div>
-  </div>
-</section>
+  </section>
 
-<section id="references">
-  <div class="wrap">
-    <div class="sec-head reveal">
-      <span class="mono">§4 · References</span>
-      <div><h2>Further reading.</h2></div>
+  <section id="references">
+    <div class="side rv"><div class="num">06</div><span class="meta">References</span></div>
+    <div class="body">
+      <h2 class="rv">Further reading.</h2>
+      <ol class="refs rv">
+        <li id="r1"><span>Ebbinghaus, H. (1885). <i>Über das Gedächtnis: Untersuchungen zur experimentellen Psychologie.</i> Duncker &amp; Humblot.</span></li>
+        <li id="r2"><span>Roediger, H. L., &amp; Karpicke, J. D. (2006). Test-enhanced learning: Taking memory tests improves long-term retention. <i>Psychological Science, 17</i>(3), 249–255.</span></li>
+        <li id="r3"><span>Cepeda, N. J., Pashler, H., Vul, E., Wixted, J. T., &amp; Rohrer, D. (2006). Distributed practice in verbal recall tasks: A review and quantitative synthesis. <i>Psychological Bulletin, 132</i>(3), 354–380.</span></li>
+        <li id="r4"><span>Dunlosky, J., Rawson, K. A., Marsh, E. J., Nathan, M. J., &amp; Willingham, D. T. (2013). Improving students' learning with effective learning techniques. <i>Psychological Science in the Public Interest, 14</i>(1), 4–58.</span></li>
+        <li id="r5"><span>Karpicke, J. D., &amp; Blunt, J. R. (2011). Retrieval practice produces more learning than elaborative studying with concept mapping. <i>Science, 331</i>(6018), 772–775.</span></li>
+        <li id="r6"><span>Mayer, R. E. (2009). <i>Multimedia Learning</i> (2nd ed.). Cambridge University Press.</span></li>
+      </ol>
     </div>
-    <ol class="refs reveal">
-      <li><span>Ebbinghaus, H. (1885). <i>Über das Gedächtnis: Untersuchungen zur experimentellen Psychologie.</i> Duncker &amp; Humblot.</span></li>
-      <li><span>Roediger, H. L., &amp; Karpicke, J. D. (2006). Test-enhanced learning: Taking memory tests improves long-term retention. <i>Psychological Science, 17</i>(3), 249–255.</span></li>
-      <li><span>Cepeda, N. J., Pashler, H., Vul, E., Wixted, J. T., &amp; Rohrer, D. (2006). Distributed practice in verbal recall tasks: A review and quantitative synthesis. <i>Psychological Bulletin, 132</i>(3), 354–380.</span></li>
-      <li><span>Dunlosky, J., Rawson, K. A., Marsh, E. J., Nathan, M. J., &amp; Willingham, D. T. (2013). Improving students' learning with effective learning techniques. <i>Psychological Science in the Public Interest, 14</i>(1), 4–58.</span></li>
-      <li><span>Karpicke, J. D., &amp; Blunt, J. R. (2011). Retrieval practice produces more learning than elaborative studying with concept mapping. <i>Science, 331</i>(6018), 772–775.</span></li>
-      <li><span>Mayer, R. E. (2009). <i>Multimedia Learning</i> (2nd ed.). Cambridge University Press.</span></li>
-    </ol>
-  </div>
-</section>
+  </section>
 
-<section class="final" id="contact">
-  <div class="grid-bg"></div>
-  <div class="wrap" style="position:relative">
-    <p class="mono" style="margin-bottom:18px">Collaborate</p>
-    <h2>Have a research idea or a question we should test?</h2>
-    <p>We're open to conversations with educators, researchers and students. Or put the research to work on your own notes in Grasp.</p>
-    <div class="cta-row" style="justify-content:center">
-      <a href="mailto:team@graspai.app" class="btn btn-primary">team@graspai.app</a>
-      <a href="https://usegraspai.com" class="btn btn-ghost">Try Grasp →</a>
+  <section id="contact">
+    <div class="contact">
+      <h2 class="rv">Have a research idea or a question we <em>should test?</em></h2>
+      <div class="c-side rv">
+        <span class="meta">Collaborate</span>
+        <a class="big" href="mailto:team@graspai.app">team@graspai.app</a>
+        <p>Open to conversations with educators, researchers and students. Or put the research to work on your own notes at <a href="https://usegraspai.com">usegraspai.com</a>.</p>
+      </div>
     </div>
-  </div>
-</section>
+  </section>
 
-<footer>
-  <div class="wrap">
-    <span>© 2026 Grasp AI · graspai.app is an alternative page for Grasp. The main site is <a href="https://usegraspai.com" class="cyan">usegraspai.com</a>.</span>
-    <span><a href="https://usegraspai.com/privacy">Privacy</a> · <a href="https://usegraspai.com/terms">Terms</a></span>
-  </div>
-</footer>
+  <footer class="meta">
+    <span>© 2026 Grasp AI · Grasp Research is an alternative page for Grasp</span>
+    <span><a href="https://usegraspai.com/privacy">Privacy</a> · <a href="https://usegraspai.com/terms">Terms</a> · <a href="https://usegraspai.com">usegraspai.com</a></span>
+  </footer>
+</div>
 
 <script>
-  const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.12});
-  document.querySelectorAll('.reveal').forEach(el=>io.observe(el));
+  const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.15});
+  document.querySelectorAll('.rv').forEach(el=>io.observe(el));
 </script>
 </body>
 </html>
